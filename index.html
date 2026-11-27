@@ -48,9 +48,9 @@
   }
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
   :root {
     --bg: #1C1A16;
@@ -2461,11 +2461,33 @@
   })();
 </script>
 
-<!-- Cal.com popup embed -->
+<!-- Cal.com popup embed. Ladataan vasta, kun varausnappia painetaan, jotta Cal.com ei saa
+     kävijän tietoja ennen sitä. Jos skripti ei lataudu (esim. mainosesto), avataan varaussivu linkkinä. -->
 <script type="text/javascript">
-  (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://lynevo-solutions-fi.cal.com/embed/embed.js", "init");
-  Cal("init", "tutustumispuhelu", { origin: "https://lynevo-solutions-fi.cal.com" });
-  Cal.ns.tutustumispuhelu("ui", { theme: "dark", hideEventTypeDetails: false, layout: "month_view" });
+  (function () {
+    var NS = "tutustumispuhelu", ORIGIN = "https://lynevo-solutions-fi.cal.com";
+    var state = "idle"; // idle -> loading -> ready | failed
+    function loadCal(fallbackHref) {
+      state = "loading";
+      (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://lynevo-solutions-fi.cal.com/embed/embed.js", "init");
+      Cal("init", NS, { origin: ORIGIN });
+      Cal.ns[NS]("ui", { theme: "dark", hideEventTypeDetails: false, layout: "month_view" });
+      var s = document.querySelector('script[src="' + ORIGIN + '/embed/embed.js"]');
+      s.addEventListener("load", function () { state = "ready"; });
+      s.addEventListener("error", function () { state = "failed"; window.location.href = fallbackHref; });
+    }
+    window.addEventListener("click", function (e) {
+      var el = e.target.closest && e.target.closest("[data-cal-link]");
+      if (!el || state === "failed" || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (state === "loading") return; // ensimmäinen klikkaus avaa ikkunan heti latauksen jälkeen
+      if (state === "idle") loadCal(el.href);
+      var config = {};
+      try { config = JSON.parse(el.getAttribute("data-cal-config") || "{}"); } catch (err) {}
+      Cal.ns[NS]("modal", { calLink: el.getAttribute("data-cal-link"), config: config });
+    }, true);
+  })();
 </script>
 
 </body>
