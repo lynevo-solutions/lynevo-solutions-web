@@ -163,8 +163,9 @@
 
 /* Metric-matched fallbacks: text set in these while the web fonts load takes
    the same space, so nothing shifts when the swap happens (CLS). Computed from
-   the font files against Georgia, Arial and Courier New. */
-@font-face { font-family: 'Cormorant Fallback'; src: local('Georgia'), local('Georgia-Regular'); size-adjust: 88.73%; ascent-override: 104.14%; descent-override: 32.35%; line-gap-override: 0%; }
-@font-face { font-family: 'Cormorant Fallback'; font-style: italic; src: local('Georgia Italic'), local('Georgia-Italic'); size-adjust: 79.70%; ascent-override: 115.93%; descent-override: 36.01%; line-gap-override: 0%; }
+   the font files against Georgia, Arial and Courier New, then tuned in the
+   browser so the hero's own lines measure the same at their rendered sizes. */
+@font-face { font-family: 'Cormorant Fallback'; src: local('Georgia'), local('Georgia-Regular'); size-adjust: 88.61%; ascent-override: 104.28%; descent-override: 32.39%; line-gap-override: 0%; }
+@font-face { font-family: 'Cormorant Fallback'; font-style: italic; src: local('Georgia Italic'), local('Georgia-Italic'); size-adjust: 77.83%; ascent-override: 118.72%; descent-override: 36.88%; line-gap-override: 0%; }
 @font-face { font-family: 'DM Sans Fallback'; src: local('Arial'), local('ArialMT'); size-adjust: 102.14%; ascent-override: 97.12%; descent-override: 30.35%; line-gap-override: 0%; }
 @font-face { font-family: 'DM Mono Fallback'; src: local('Courier New'), local('CourierNewPSMT'); size-adjust: 99.98%; ascent-override: 99.22%; descent-override: 31.01%; line-gap-override: 0%; }

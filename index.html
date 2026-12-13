@@ -394,7 +394,7 @@
     font-size: clamp(1rem, 1.5vw, 1.12rem);
     color: var(--text);
     margin-bottom: 28px;
-    max-width: 46ch;
+    max-width: 31.37em; /* 46ch of DM Sans: in em it stays put while a fallback font shows (ch follows the font's "0") */
     font-weight: 300;
   }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 28px; }
@@ -418,10 +418,10 @@
   /* ---------- Section base ---------- */
   section { position: relative; scroll-margin-top: 84px; }
   .section-pad { padding: 154px 0; }
-  .section-head { max-width: 64ch; margin-bottom: 88px; }
+  .section-head { max-width: 43.56em; margin-bottom: 88px; } /* 64ch, see .hero-sub */
   .section-head .label { margin-bottom: 18px; display: block; }
   .section-head h2 { font-size: clamp(2.5rem, 5.2vw, 4.2rem); letter-spacing: -0.025em; margin-bottom: 24px; }
-  .section-head p { color: var(--text-muted); font-size: 1.14rem; max-width: 54ch; }
+  .section-head p { color: var(--text-muted); font-size: 1.14rem; max-width: 36.87em; } /* 54ch */
   /* Editorial section index numeral */
   .section-index {
     display: block; font-family: var(--serif); font-weight: 500;
@@ -567,7 +567,7 @@
   .about-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 64px; align-items: center; }
   .about-main .label { display: block; margin-bottom: 18px; }
   .about-main h2 { font-size: clamp(2.3rem, 4.6vw, 3.6rem); letter-spacing: -0.025em; margin-bottom: 24px; }
-  .about-main p { color: var(--text-muted); font-size: 1.08rem; margin-bottom: 20px; max-width: 60ch; }
+  .about-main p { color: var(--text-muted); font-size: 1.08rem; margin-bottom: 20px; max-width: 40.91em; } /* 60ch */
   /* Editorial drop cap on the opening paragraph — echoes the wordmark */
   .about-main h2 + p::first-letter {
     font-family: var(--serif); font-weight: 500; font-size: 3.1em;
@@ -597,9 +597,9 @@
   }
   .cta-section .wrap { position: relative; z-index: 1; }
   .cta-section .label { margin-bottom: 28px; display: block; }
-  .cta-section h2 { font-size: clamp(2.4rem, 6vw, 4.4rem); max-width: 16ch; margin: 0 auto 26px; }
+  .cta-section h2 { font-size: clamp(2.4rem, 6vw, 4.4rem); max-width: 7.63em; margin: 0 auto 26px; } /* 16ch of Cormorant */
   .cta-section h2 em { font-style: italic; color: var(--text); font-weight: 400; }
-  .cta-section p { color: var(--text-muted); font-size: 1.15rem; max-width: 48ch; margin: 0 auto 44px; }
+  .cta-section p { color: var(--text-muted); font-size: 1.15rem; max-width: 32.67em; margin: 0 auto 44px; } /* 48ch */
   .cta-section .hero-note { margin-top: 24px; }
 
   /* ---------- Contact card (two-panel) ---------- */
@@ -663,7 +663,7 @@
   .footer-watermark.reveal.in { transform: translateX(-50%) translateY(0); }
   footer .wrap { position: relative; z-index: 1; }
   .footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px; margin-bottom: 56px; }
-  .footer-brand { max-width: 34ch; }
+  .footer-brand { max-width: 23.14em; } /* 34ch */
   .footer-brand .logo { display: inline-block; margin-bottom: 18px; }
   .footer-brand p { color: var(--text-muted); font-size: 0.95rem; }
   .footer-cols { display: flex; gap: 72px; flex-wrap: wrap; }
@@ -1433,11 +1433,22 @@
         });
       };
 
+      // The first clip starts loading once the hero's fonts are in (at most 2 s):
+      // on a slow connection it would otherwise take their bandwidth.
+      var fontsIn = document.fonts && document.fonts.load
+        ? Promise.race([
+            Promise.all(['500 1em "Cormorant Garamond"', 'italic 400 1em "Cormorant Garamond"', '300 1em "DM Sans"',
+              '400 1em "DM Mono"', '500 1em "DM Mono"'].map(function (f) { return document.fonts.load(f, 'Aä'); })),
+            new Promise(function (r) { setTimeout(r, 2000); })
+          ]).catch(function () {})
+        : Promise.resolve();
+
       var frame = portrait ? 'port' : wide ? 'wide' : 'land';
-      choose(frame).then(function (codec) {
+      var codecP = choose(frame).then(function (codec) {
         if (!codec && frame === 'wide') { frame = 'land'; return choose(frame); }
         return codec;
-      }).then(function (codec) { start(codec || 'h264'); });
+      });
+      Promise.all([codecP, fontsIn]).then(function (r) { start(r[0] || 'h264'); });
 
       function start(codec) {
         var cur = 0, timer = 0, onScreen = true, waiting = false;
@@ -2540,10 +2551,10 @@
     window.addEventListener('scroll', () => {
       if (!ticking) { requestAnimationFrame(update); ticking = true; }
     }, { passive: true });
-    // First pass on the first frame, not now: measuring here would force the
-    // page's first layout inside the parsing task.
+    // First pass right after the first frame is drawn, when layout is already
+    // done: measuring any earlier would force the page's first layout itself.
     ticking = true;
-    requestAnimationFrame(update);
+    requestAnimationFrame(() => setTimeout(update, 0));
   })();
 
   // CSS animations in sections that are off screen hold still: an infinite
@@ -2587,7 +2598,9 @@
     // Footer sits at max scroll: the -8% bottom margin would keep its last rows
     // from ever intersecting, so footer reveals use a margin-free observer.
     const ioEnd = new IntersectionObserver(function (entries) { onReveal(ioEnd)(entries); }, { threshold: 0.05 });
-    // When the intro curtain runs, hold the first reveals until it lifts
+    // When the intro curtain runs, hold the first reveals until it lifts. They do
+    // not wait for the web fonts: the fallbacks in fonts/fonts.css set the hero
+    // in exactly the same lines, so the swap moves nothing.
     const register = () => reveals.forEach((el) => (el.closest('footer') ? ioEnd : io).observe(el));
     if (introActive) setTimeout(register, 500); else register();
   } else {
