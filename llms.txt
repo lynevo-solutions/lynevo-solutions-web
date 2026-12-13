@@ -1,0 +1,22 @@
+# Lynevo
+
+> Lynevo Solutions Oy rakentaa ja pyörittää tekoälyjärjestelmiä suomalaisille yrityksille. Oma tekoälyosasto yhdistyy yrityksen nykyisiin työkaluihin ja hoitaa toistuvat työvaiheet taustalla.
+
+Jokainen tekoälyosasto rakennetaan yrityksen omien prosessien ympärille ja kytketään ohjelmistoihin, jotka ovat jo käytössä: toiminnanohjaus (ERP), CRM, sähköposti ja taulukot. Lynevo valvoo järjestelmää, raportoi tuloksista ja kehittää sitä kuukausittain. Hinta on kiinteä kuukausihinta, joka annetaan kirjallisena kartoituksen jälkeen.
+
+## Palvelu
+
+- [Miten se toimii](https://www.lynevo.fi/#miten): kartoituspuhelu, selvitys ja varmistus, rakennus ja käyttöönotto, käyttö ja kehitys.
+- [Hinnoittelu](https://www.lynevo.fi/#hinnoittelu): Entry (3–4 automaatiota), Growth (7–8 automaatiota) ja Full (15+ automaatiota). Ensimmäinen viikko veloituksetta, ei sitoutumista kokeilun aikana.
+- [Tietoa meistä](https://www.lynevo.fi/#tietoa)
+
+## Yhteystiedot
+
+- [Varatkaa kartoituspuhelu](https://lynevo-solutions-fi.cal.com/lynevo-fi/tutustumispuhelu)
+- Sähköposti: hello@lynevo.fi
+- Puhelin: +358 40 411 5070
+- Lynevo Solutions Oy, Y-tunnus 3629364-2, Helsinki
+
+## Muut
+
+- [Tietosuojaseloste](https://www.lynevo.fi/tietosuoja)
